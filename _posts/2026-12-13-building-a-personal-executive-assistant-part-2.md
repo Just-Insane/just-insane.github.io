@@ -8,13 +8,13 @@ excerpt: 'Why I stopped routing routine lookups through a copy of my data, and w
 
 In [Part 1](https://homelab.blog/blog/building-a-personal-executive-assistant-part-1/), I said I’d explain how my assistant captures and retrieves information. I’d built a way to collect and search across several applications. The part I got wrong was how often I thought I’d need that copy in the first place.
 
-If I ask what time a meeting starts, I usually need the current calendar entry. I don’t need to wait for a copy of the entry to be captured, indexed, and found again. That sounds obvious now. It wasn’t where I started.
+If I ask what time a meeting starts, I usually need the current calendar entry. I don't need to wait for another copy of it to be captured and indexed. Searching across the history of a project is a different problem, and a retained index can be useful there. I was trying to use much the same retrieval path for both.
 
 ## What I built
 
 The Personal Context Platform, or PCP, was meant to give my assistants a common way to use information stored in different applications. Cloudflare Workers captured records and exposed APIs. R2 held the originals, and D1 held structured records and metadata. AI Search searched the retained material. I was also experimenting with [Graphiti](https://github.com/getzep/graphiti) as an optional way to track relationships over time.
 
-The point of keeping an original was that a search hit wasn’t enough on its own. I wanted to be able to reopen the exact message or note and see what the result was based on. The separate search and graph layers were useful for exploring history. Reliable follow-through across all the applications was still a separate problem.
+Keeping the captured original separately from the derived index was deliberate. I wanted to reopen the exact message or note that a result was based on. The search and graph layers were useful for exploring history; they did not make capture complete or follow-through reliable by themselves.
 
 ### Then: capture and search
 
@@ -24,7 +24,15 @@ The point of keeping an original was that a search hit wasn’t enough on its ow
 
 Take a calendar invitation, for example. Workers were the intake and API layer. [R2](https://developers.cloudflare.com/r2/) kept the captured original. [D1](https://developers.cloudflare.com/d1/) kept the structured record: where it came from and which version we had. AI Search gave the assistant a way to find that record without knowing how the source application stored it. Each layer had a job, and losing the index didn't have to mean losing the source material.
 
-Now imagine I ask, “When do I need to be there?” Once a new time appears in the calendar, every copy can still be doing its job and still be out of date. The original in R2 is faithfully preserving what we captured. The index is correctly finding that original. None of those facts tell me whether the invitation has moved. To answer correctly, I still need someone to read the calendar.
+Now imagine I ask, “When do I need to be there?” The following is an illustrative trace, not a log from a real appointment.
+
+| State | Captured invitation | Searchable copy | Calendar |
+| --- | --- | --- | --- |
+| Initial capture | 10 a.m. | 10 a.m. | 10 a.m. |
+| Meeting moved; capture hasn't caught up | 10 a.m. | 10 a.m. | 11 a.m. |
+| New capture; index hasn't caught up | 11 a.m. | 10 a.m. | 11 a.m. |
+
+The second and third rows are different failures from the assistant's perspective. In the second, the source capture is behind; in the third, the index is behind. In both cases the search result could be relevant and the stored invitation could be valid evidence of an earlier plan. Neither is sufficient evidence of the current start time. Reading the calendar first avoids having to establish that both copies are current for this particular question.
 
 There was a second gap after the lookup. A notification arriving, an assistant looking at it, and a follow-up appearing in my task manager were different points in the workflow. The executive-assistant service kept internal review and follow-through state in D1, as described in Part 1. I could check whether a review happened without mistaking that for evidence that the destination was updated. That's useful state to keep even when the calendar lookup itself doesn't need a pipeline.
 
@@ -32,17 +40,23 @@ There was a second gap after the lookup. A notification arriving, an assistant l
 
 I ran into a small version of this with a separate mail integration. After I archived a message, [MailPouch’s full-text search could still point to its old Inbox location](https://github.com/chandshy/mailpouch/issues/386). Opening that result could show a different message. This wasn’t a bug in PCP’s search service, but it’s a good example of why I check the live mailbox before acting on a search hit. Part 1 already made that distinction. What changed was which route I use first.
 
-The same distinction matters with a calendar. The older invitation might still have the list of things I need to bring, even after its start time is wrong. I don't have to throw the whole message out. I need the assistant to check which source owns the fact it’s answering.
+The older invitation might still have the list of things I need to bring, even after its start time is wrong. I don't have to throw the whole message out; the authority depends on the question. This is where an index can still help: finding a previous decision or an attachment when I don't know which application contains it.
 
 ## What I changed
 
-On December 2, I paused the legacy Cloudflare AI Search indexing and stopped using Graphiti in this setup. I kept some source capture and the originals I wanted to retain. For day-to-day questions, I’m now going directly to the application that owns the answer.
+On December 2, I paused the legacy Cloudflare AI Search indexing and stopped using Graphiti in this setup. I kept selected source capture and the originals I wanted to retain. The change was to the routine retrieval path, not a deletion of the entire PCP platform. For current facts, I now start with the application that owns the answer.
 
 ### Now: read the original
 
 ![The assistant identifies the fact, reads it directly from the owning service, and answers or verifies a write. Hindsight supplies background separately; selected source capture remains.]({{ '/assets/images/ea-part-2-now.svg' | relative_url }})
 
-I use [Hindsight](https://hindsight.ai/oss/) as shared memory across assistants. It’s useful for things like a decision we made last week or a preference I’ve already explained. Obsidian is still where I keep durable notes, and the calendar and task manager are still where I check current commitments. If they disagree with memory, I start with the live record. This doesn’t make every connector equally reliable, and it doesn’t give an assistant permission to change anything it can read.
+I use [Hindsight](https://hindsight.ai/oss/) as shared memory across assistants. It’s useful for things like a decision we made last week or a preference I’ve already explained. Obsidian is still where I keep durable notes, and the calendar and task manager are still where I check current commitments. If they disagree with memory, I start with the live record. This doesn't make every connector equally reliable. A direct connector can fail, return incomplete results or lack access to a particular account. If I can't read the owning source, I want an explicitly unconfirmed answer, not a remembered value presented as current.
+
+## The trade-off
+
+The original architecture had several independent places where a record could be delayed, rejected or indexed incorrectly. Keeping it reliable meant checking source capture, storage, indexing and retrieval, as well as the actual assistant workflow. Direct reads move some of that work to the connector and the application. They also make live availability more important. I would still retain records where I need historical evidence or where the original may disappear, and add cross-source search where direct lookups don't answer the question.
+
+I don't have a like-for-like benchmark of the two setups. I can't quantify a change in cost, latency or answer accuracy, but I can explain which dependencies I removed from the ordinary lookup path.
 
 ## What I’d verify before trusting a workflow
 
@@ -56,6 +70,6 @@ For each question, I want the assistant to know what it needs to check and where
 
 I’d run the test with a dummy meeting before using a real one. Move the meeting in the calendar while leaving the original notes as they were. Ask the assistant to prepare for it. It should use the new time and still be able to explain where the old time came from. Then make the calendar unavailable for the test. It should say it can’t confirm the time, while still surfacing any useful notes it can read.
 
-The write case deserves its own check. In a disposable task list, simulate a response going missing after an authorized create. On the next run, check the destination first. If the task is already there, keep that one and record its link; if there’s no safe way to tell, don’t blindly retry. I’d count wrong answers, duplicate tasks and gaps the assistant failed to flag. I wouldn’t count the number of records indexed. These are checks I’d use for a new setup, not a claim that every connector in mine has passed them.
+The write case deserves its own check. In a disposable task list, simulate a response going missing after an authorized create. On the next run, check the destination first. If the task is already there, keep that one and record its link; if there’s no safe way to tell, don’t blindly retry. I'd record the number of correct, incorrect and explicitly unconfirmed answers, duplicate writes, and per-question latency and cost where available. I'd use the same questions for both architectures and report failed reads rather than excluding them. These are checks I'd use for a new setup, not a claim that every connector in mine has passed them.
 
-I’m glad I built PCP. It showed me where retaining information helps and where it adds another service I have to maintain. If I were doing it again, I’d start with the everyday job and add storage or search when a real gap showed up.
+I'm glad I built PCP. If I were doing it again, I'd start with a small set of things I actually ask an assistant to do: check tomorrow's schedule, find a decision, and confirm a follow-up. I'd add direct integrations first, preserve evidence where it matters, and add another index once those workflows demonstrate a need for one. The idea of a common context layer still makes sense to me; I would be more selective about what goes through it.
