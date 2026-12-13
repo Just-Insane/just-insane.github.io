@@ -61,11 +61,11 @@ For example, here's an invented set of mailbox records to illustrate the problem
 
 | Record | Mailbox | UIDVALIDITY | UID | Message-ID |
 | --- | --- | --- | --- | --- |
-| Old search hit | Inbox | 100 | 42 | `test-a@example.invalid` |
-| Original after move | Archive | 200 | 81 | `test-a@example.invalid` |
-| Another message | Archive | 200 | 42 | `test-b@example.invalid` |
+| Old search hit | Inbox | 100 | 42 | `<test-a@example.invalid>` |
+| Original after move | Archive | 200 | 81 | `<test-a@example.invalid>` |
+| Another message | Archive | 200 | 42 | `<test-b@example.invalid>` |
 
-Looking for UID 42 in Archive would find the wrong message. A lookup needs the account, mailbox, UIDVALIDITY and UID together, or a fresh search when that location is no longer valid. Comparing the original Message-ID is a useful extra check, not permission to act on whichever copy matches.
+Looking for UID 42 in Archive would find the wrong message. This example demonstrates folder-scoped identity, rather than reconstructing the exact sequence of the reported bug. A lookup needs the account, mailbox, UIDVALIDITY and UID together, or a fresh search when that location is no longer valid. Comparing the original Message-ID is a useful extra check, not permission to act on whichever copy matches.
 
 The [Message-ID header](https://www.rfc-editor.org/rfc/rfc5322.html#section-3.6.4) is useful as a second check on identity, when present. It's not the location, and it doesn't tell me which copy I should act on. A forwarded message, duplicate copies, or a missing header can still leave more than one plausible result. If I was about to archive or reply, that's a good time to stop and ask rather than decide based on the subject line.
 
@@ -76,7 +76,7 @@ For the patch, the boundary I care about is the move that actually happened. A c
 I'd start with a test mailbox or folder that contains a single harmless message with a distinctive subject and body. Then I’d test each hop in order:
 
 1. **Read it on the mail side first.** Confirm Bridge is online and that MailPouch can read the message from the intended account. If the assistant gets an empty result later, I want to know whether it really was empty or whether a connection failed.
-2. **Read it through the assistant.** Check the actual body and folder returned through the gateway, not just the title. Compare the message identity. Inspect the tool permissions for this client and, in an isolated test account, check that ungranted actions are denied.
+2. **Read it through the assistant.** Check the actual body and folder returned through the gateway, not just the title. Compare the message identity. Check whether a read changes the message's Seen flag; IMAP's [BODY.PEEK fetch item](https://www.rfc-editor.org/rfc/rfc9051.html#section-6.4.5) exists for reads that should not set that flag. Inspect the tool permissions for this client and, in an isolated test account, check that ungranted actions are denied.
 3. **Read it again after an ordinary folder change.** Move only that test message using the mail client, then ask the assistant to find it again. A successful lookup returns the original from its new location. An explicitly unconfirmed result is a safe failure, not a successful lookup. Retrieving a different message without flagging the mismatch fails both checks.
 4. **Check drafting or sending separately, only if you need it.** For drafting, check Drafts and then Sent. A read-only trial doesn't need a send test.
 
