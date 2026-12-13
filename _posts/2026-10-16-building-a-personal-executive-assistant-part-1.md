@@ -55,7 +55,7 @@ The main components of the October design were:
 4. dot and the executive-assistant service, which handle interpretation and follow-through
 5. OmniFocus and Obsidian, where I continue to use my tasks and notes
 
-There is also work involving Graphiti for relationships and changes over time, which I will cover separately.
+I was also experimenting with Graphiti for relationships and changes over time; Part 2 explains what happened to that branch.
 
 <img src="https://raw.githubusercontent.com/Just-Insane/just-insane.github.io/407747150da1d51d6b5b0b0fe713fad28dd798e0/assets/images/ea-overview.svg" width="480" alt="Authorized sources feed PCP's D1 and R2 evidence, then AI Search and evidence checks, then dot and executive-assistant follow-through. Authorized updates reach OmniFocus and Obsidian, with destination verification feeding back into follow-through. Graphiti is an optional derived branch. Source freshness and captured-record currentness are checked separately." style="max-width: 480px; width: 100%; height: auto;">
 
