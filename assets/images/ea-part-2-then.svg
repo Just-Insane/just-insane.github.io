@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="360" height="493" viewBox="0 0 360 493">
+<title id="title">Capture and search</title><desc id="desc">Authorized sources feed PCP capture in Workers. Original content lives in R2 and record metadata in D1. AI Search finds retained material for the assistant to verify. Graphiti was optional.</desc>
+<rect width="360" height="493" rx="18" fill="#181627"/>
+<g font-family="system-ui, -apple-system, sans-serif">
+<text x="28" y="32" font-size="12" font-weight="700" letter-spacing="1.7" fill="#eab8cf">THEN</text>
+<text x="28" y="61" font-size="22" font-weight="700" fill="#f3eff8">Capture and search</text>
+<rect x="28" y="96" width="304" height="49" rx="10" fill="#27233a" stroke="#4d4663"/><text x="180" y="116" font-size="15" font-weight="700" text-anchor="middle" fill="#f3eff8">Authorized sources</text><text x="180" y="133" font-size="13" text-anchor="middle" fill="#d1c9de">Mail, calendars, tasks and notes</text><path d="M180 146v13m-4-4 4 4 4-4" stroke="#eab8cf" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="163" width="304" height="49" rx="10" fill="#27233a" stroke="#4d4663"/><text x="180" y="183" font-size="15" font-weight="700" text-anchor="middle" fill="#f3eff8">PCP capture</text><text x="180" y="200" font-size="13" text-anchor="middle" fill="#d1c9de">Workers collect source records</text><path d="M180 213v13m-4-4 4 4 4-4" stroke="#eab8cf" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="230" width="304" height="49" rx="10" fill="#27233a" stroke="#4d4663"/><text x="180" y="250" font-size="15" font-weight="700" text-anchor="middle" fill="#f3eff8">Evidence store</text><text x="180" y="267" font-size="13" text-anchor="middle" fill="#d1c9de">R2 originals and D1 metadata</text><path d="M180 280v13m-4-4 4 4 4-4" stroke="#eab8cf" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="297" width="304" height="49" rx="10" fill="#27233a" stroke="#4d4663"/><text x="180" y="317" font-size="15" font-weight="700" text-anchor="middle" fill="#f3eff8">AI Search</text><text x="180" y="334" font-size="13" text-anchor="middle" fill="#d1c9de">Find a relevant retained record</text><path d="M180 347v13m-4-4 4 4 4-4" stroke="#eab8cf" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="364" width="304" height="49" rx="10" fill="#27233a" stroke="#4d4663"/><text x="180" y="384" font-size="15" font-weight="700" text-anchor="middle" fill="#f3eff8">Assistant</text><text x="180" y="401" font-size="13" text-anchor="middle" fill="#d1c9de">Review evidence and follow through</text>
+<path d="M28 428h304" stroke="#4d4663"/>
+<text x="28" y="450" font-size="13" fill="#d1c9de">Graphiti was an optional derived view.</text>
+<text x="28" y="469" font-size="13" fill="#d1c9de">A relevant copy still needed a freshness check.</text>
+</g></svg>
