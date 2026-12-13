@@ -100,7 +100,7 @@ These are some of the areas still being worked on. Parts of capture, retrieval, 
 
 ## Next steps
 
-In the next part, we will look more closely at PCP and how the source information is captured and retrieved. Later posts will cover follow-through, permissions, and getting useful updates into tasks and notes.
+[Read Part 2: What I Got Wrong](/blog/building-a-personal-executive-assistant-part-2/) for a closer look at PCP, how capture and retrieval worked, and why I changed which sources I check first. Later posts will cover follow-through, permissions, and getting useful updates into tasks and notes.
 
 Coming next:
 
