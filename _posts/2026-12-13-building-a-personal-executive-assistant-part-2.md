@@ -1,6 +1,6 @@
 ---
 title: 'Building a Personal Executive Assistant - Part 2: What I Got Wrong'
-published: false
+published: true
 categories:
   - 'Blog'
 excerpt: 'Why I stopped routing routine lookups through a copy of my data, and what I kept from the original setup.'
