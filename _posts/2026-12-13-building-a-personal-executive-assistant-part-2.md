@@ -38,7 +38,7 @@ There was a second gap after the lookup. A notification arriving, an assistant l
 
 ## Where it got awkward
 
-I ran into a small version of this with a separate mail integration. After I archived a message, [MailPouch’s full-text search could still point to its old Inbox location](https://github.com/chandshy/mailpouch/issues/386). Opening that result could show a different message. This wasn’t a bug in PCP’s search service, but it’s a good example of why I check the live mailbox before acting on a search hit. Part 1 already made that distinction. What changed was which route I use first.
+I ran into a small version of this with a separate mail integration. After I archived a message, [MailPouch’s full-text search could still point to its old Inbox location](https://github.com/chandshy/mailpouch/issues/386). Opening that result could show a different message. This wasn’t a bug in PCP’s search service, but it’s a good example of why I check the live mailbox before acting on a search hit. Part 1 already made that distinction. What changed was which route I use first. The [Proton Mail walkthrough](/blog/connecting-proton-mail-to-my-ai-assistants/) shows how I verify the mailbox record before acting on a search result.
 
 The older invitation might still have the list of things I need to bring, even after its start time is wrong. I don't have to throw the whole message out; the authority depends on the question. This is where an index can still help: finding a previous decision or an attachment when I don't know which application contains it.
 

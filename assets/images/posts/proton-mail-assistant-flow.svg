@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="436" viewBox="0 0 480 436" role="img" aria-labelledby="title desc">
+  <title id="title">How an assistant reads Proton Mail</title>
+  <desc id="desc">Proton Mail connects to Bridge and MailPouch on the VPS. Readable message content can leave the VPS through the authenticated MCP gateway and reach the assistant and AI service.</desc>
+  <rect width="480" height="436" rx="22" fill="#191724"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <g fill="#26233a" stroke="#6e6a86" stroke-width="1.5">
+      <rect x="64" y="22" width="352" height="52" rx="10"/>
+      <rect x="64" y="254" width="352" height="52" rx="10"/>
+    </g>
+    <rect x="42" y="100" width="396" height="116" rx="13" fill="#26233a" stroke="#9ccfd8" stroke-width="1.5"/>
+    <rect x="64" y="356" width="352" height="54" rx="10" fill="#26233a" stroke="#f6c177" stroke-width="1.5"/>
+    <g fill="#e0def4" font-size="20" font-weight="650">
+      <text x="240" y="55">Proton Mail</text>
+      <text x="240" y="162">Bridge → MailPouch</text>
+      <text x="240" y="287">Authenticated MCP gateway</text>
+      <text x="240" y="389">Assistant and AI service</text>
+    </g>
+    <text x="240" y="128" fill="#9ccfd8" font-size="16" font-weight="650">VPS</text>
+    <text x="240" y="191" fill="#e0def4" font-size="16">Local IMAP / SMTP</text>
+    <text x="240" y="339" fill="#f6c177" font-size="16">Readable message content can pass here</text>
+  </g>
+  <g fill="none" stroke="#9ccfd8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M240 80v14m-5-5 5 5 5-5"/>
+    <path d="M240 223v20m-5-5 5 5 5-5"/>
+    <path d="M240 310v11m-5-5 5 5 5-5"/>
+  </g>
+</svg>
