@@ -1,0 +1,9 @@
+{% for group in site.data.series limit:include.limit %}
+  {% assign members = site.posts | where_exp: "post", "group.posts contains post.slug" %}
+  {% if members.size > 0 %}
+    <a class="row" href="/series/{{ group.key }}/">
+      {% include icons/{{ group.icon }}.svg %}<b>{{ group.title | escape }}</b>
+      <small>{{ members.size }} part{% if members.size != 1 %}s{% endif %}</small>{% include icons/arrow-right.svg %}
+    </a>
+  {% endif %}
+{% endfor %}

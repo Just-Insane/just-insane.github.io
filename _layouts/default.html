@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo %}
+  {% if site.review_only %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  {% feed_meta %}
+  {% include head/custom.html %}
+  <link rel="icon" href="/assets/design/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/design/style.css">
+  <script defer src="/assets/design/ui.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <a class="logo" href="/">{% include icons/layers.svg %}{{ site.title }}</a>
+    <nav id="nav">
+      <a href="/series/">Series</a>
+      <a href="/archive/">Archive</a>
+      <a href="/about/">About</a>
+    </nav>
+    <div class="tools">
+      <a aria-label="Search" href="/archive/?search">{% include icons/search.svg %}</a>
+      <a class="rss" href="/feed.xml" aria-label="RSS feed">{% include icons/rss.svg %}</a>
+      <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false">{% include icons/menu.svg %}</button>
+    </div>
+  </header>
+  <main id="main">{{ content }}</main>
+  <footer>Follow new posts <a href="/feed.xml">{% include icons/rss.svg %}RSS</a></footer>
+</body>
+</html>

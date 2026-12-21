@@ -1,0 +1,11 @@
+---
+layout: default
+---
+{% assign group = site.data.series | where: 'key', page.series_key | first %}
+<section class="index"><a href="/series/">← All series</a><h1>{{ group.title }}</h1>
+{% assign position = 0 %}
+{% for slug in group.posts %}
+  {% assign entry = site.posts | where: 'slug', slug | first %}
+  {% if entry %}{% assign position = position | plus: 1 %}{% include post.html item=entry part=position %}{% endif %}
+{% endfor %}
+</section>

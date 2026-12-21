@@ -1,7 +1,28 @@
 ---
-# You don't need to edit this file, it's empty on purpose.
-# Edit theme's home layout instead if you wanna make some changes
-# See: https://jekyllrb.com/docs/themes/#overriding-theme-defaults
-layout: home
-author_profile: true
+layout: default
 ---
+{% if paginator.page > 1 %}
+<section class="index">
+  <h1>Archive · Page {{ paginator.page }}</h1>
+  {% for entry in paginator.posts %}{% include post.html item=entry %}{% endfor %}
+  <div class="pager"><a href="{{ paginator.previous_page_path }}">← Newer</a>
+  {% if paginator.next_page_path %}<a class="next" href="{{ paginator.next_page_path }}">Older →</a>{% endif %}</div>
+</section>
+{% else %}
+{% assign lead = site.posts.first %}
+{% assign feature = site.data.features[lead.slug] %}
+{% assign art = lead.feature_image | default: feature.image %}
+<section class="hero{% unless art %} text-only{% endunless %}">
+  <div>
+    <h1>{{ lead.title | escape }}</h1>
+    <div class="meta">{{ site.author.name }} &nbsp;·&nbsp; {% include minutes.html item=lead %}</div>
+    <p>{{ feature.summary | default: lead.description | default: lead.excerpt | strip_html | normalize_whitespace | truncate: 155 | escape }}</p>
+    <a class="cta" href="{{ lead.url | relative_url }}">{{ feature.action | default: 'Read the article' }} {% include icons/arrow-up-right.svg %}</a>
+  </div>
+  {% if art %}<div class="art"><img src="{{ art | relative_url }}" alt="{{ lead.feature_alt | default: feature.alt | escape }}"></div>{% endif %}
+</section>
+<section>
+  <div class="bar"><h2>Explore a series</h2><a href="/archive/">All posts ↗</a></div>
+  {% include series-list.html limit=3 %}
+</section>
+{% endif %}
