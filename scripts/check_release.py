@@ -58,6 +58,11 @@ def check(site):
     feed = ET.parse(site / "feed.xml").findall("{*}entry")
     ids = [entry.findtext("{*}id") for entry in feed]
     assert len(ids) == len(set(ids)) and ids
+    # Atom is newest first. Break equal timestamps by slug before truncating.
+    from datetime import datetime
+    order = [(-datetime.fromisoformat(entry.findtext("{*}published")).timestamp(),
+              entry.findtext("{*}id").rstrip("/").split("/")[-1]) for entry in feed]
+    assert order == sorted(order), "Unstable Atom order for simultaneous posts"
     assert urlsplit(feed[0].find("{*}link").get("href")).path == articles[0]
     sitemap = {urlsplit(x.text).path for x in ET.parse(site / "sitemap.xml").findall("{*}url/{*}loc")}
     assert set(articles) <= sitemap
