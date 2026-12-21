@@ -14,7 +14,8 @@ layout: default
 {% assign art = lead.feature_image | default: feature.image %}
 <section class="hero{% unless art %} text-only{% endunless %}">
   <div>
-    <h1>{{ lead.title | escape }}</h1>
+    {% assign display_title = feature.lines | join: ' ' %}
+    <h1>{% if display_title == lead.title %}{% for line in feature.lines %}{{ line | escape }}{% unless forloop.last %}<br>{% endunless %}{% endfor %}{% else %}{{ lead.title | escape }}{% endif %}</h1>
     <div class="meta">{{ site.author.name }} &nbsp;·&nbsp; {% include minutes.html item=lead %}</div>
     <p>{{ feature.summary | default: lead.description | default: lead.excerpt | strip_html | normalize_whitespace | truncate: 155 | escape }}</p>
     <a class="cta" href="{{ lead.url | relative_url }}">{{ feature.action | default: 'Read the article' }} {% include icons/arrow-up-right.svg %}</a>

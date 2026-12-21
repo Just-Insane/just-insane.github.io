@@ -1,4 +1,5 @@
 connecting-proton-mail-to-my-ai-assistants:
+  lines: [Connecting, Proton Mail to, my AI assistants]
   image: /assets/design/mail.png
   alt: An envelope above three connected home servers
   summary: How I connected my inbox without forwarding mail to another provider.

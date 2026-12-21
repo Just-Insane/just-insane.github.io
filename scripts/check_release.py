@@ -52,6 +52,9 @@ def check(site):
     assert len(articles) == len(set(articles))
     home = Links(site / "index.html")
     assert home.by_class("cta")[0]["href"] == articles[0]
+    for tag, attrs in home.nodes:
+        if tag == "img":
+            assert attrs.get("alt"), "Add feature_alt for the homepage illustration"
     feed = ET.parse(site / "feed.xml").findall("{*}entry")
     ids = [entry.findtext("{*}id") for entry in feed]
     assert len(ids) == len(set(ids)) and ids
@@ -105,7 +108,9 @@ def main():
         after, ids = check(site)
         assert after[1:] == original and SLUG in after[0]
         assert SLUG in ids[0] and ids[1:] == old_ids[:len(ids)-1]
-        assert "mail.png" not in (site / "index.html").read_text()
+        assert not Links(site / "index.html").by_class("art")
+        assert PROBE in (site / "index.html").read_text()
+        assert "A harmless sample.".lower() in json.loads((site / "search.json").read_text())[after[0]]
         print("Passed draft exclusion, future exclusion and isolated release promotion")
 
 
