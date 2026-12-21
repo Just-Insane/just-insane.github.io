@@ -111,6 +111,8 @@ I’d also keep permissions separate from interpretation. The fact that the assi
 
 This is a worked example of the design, not evidence that every route was already reliable. Part 2 takes a closer look at one of its costs: every time I added a copy between the application and the answer, I had another place to check for stale information.
 
+I put together [a short example at Augmentary Systems](https://augmentary.systems/example) that you can try. Someone asks to move a launch from Tuesday to Thursday. Before you pick a date, what would you put in the weekly update?
+
 ## Some important details
 
 There were several things I needed to prove before relying on this setup. I wanted each operation to have an identifiable source, an owner and a result I could check, rather than rely on a single success message from the assistant.
