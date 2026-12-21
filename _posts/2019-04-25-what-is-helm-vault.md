@@ -5,7 +5,6 @@ categories:
   - 'Blog'
 tag:
   - 'Dev'
-canonical_url: https://medium.com/@just_insane/what-is-helm-vault-b82949ae6ba2
 ---
 
 [Helm-Vault](https://github.com/Just-Insane/Helm-Vault) is a new application designed to protect secrets contained in Helm Chart’s values.yaml files.
