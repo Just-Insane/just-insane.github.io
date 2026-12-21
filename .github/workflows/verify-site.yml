@@ -16,6 +16,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # Match the Pages preflight before Bundler installs any project-only gems.
+      - name: Check Gemfile against the GitHub Pages image
+        run: |
+          docker run --rm --network none --entrypoint bundle \
+            -v "$PWD/Gemfile:/check/Gemfile:ro" \
+            ghcr.io/actions/jekyll-build-pages:v1.0.13 \
+            check --dry-run --gemfile /check/Gemfile
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
