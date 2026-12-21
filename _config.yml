@@ -17,15 +17,15 @@ title: Homelab.blog
 email: evie@homelab.blog
 description: >- # this means to ignore newlines until "baseurl:"
   A blog about my Homelab experiences.
-baseurl: /
+baseurl: ""
 url: https://homelab.blog
 github_username: Just-Insane
-minimal_mistakes_skin: dark #neon
+
 search: true
 
 # Build settings
 markdown: kramdown
-remote_theme: mmistakes/minimal-mistakes
+
 # Outputting
 permalink: /:categories/:title/
 paginate: 5 # amount of posts to show
@@ -63,6 +63,7 @@ plugins:
   - jekyll-feed
   - jemoji
   - jekyll-include-cache
+  - jekyll-seo-tag
 
 author:
   name: "Evie Gauthier"
@@ -123,3 +124,6 @@ category_archive:
 tag_archive:
   type: liquid
   path: /tags/
+
+future: false
+exclude: [Gemfile, Gemfile.lock, README.md, vendor, scripts, docs, node_modules]

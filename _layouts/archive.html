@@ -1,0 +1,18 @@
+---
+layout: default
+---
+<section class="index">
+  <h1>{{ page.title }}</h1>
+  <div class="browse"><a href="/archive/">All posts</a> · <a href="/posts/">Years</a> · <a href="/categories/">Categories</a> · <a href="/tags/">Tags</a></div>
+  {% if page.by_year %}
+    {% assign years = site.posts | group_by_exp: 'item', 'item.date | date: "%Y"' %}
+    {% for year in years %}
+      <h2 id="{{ year.name }}">{{ year.name }}</h2>
+      {% for entry in year.items %}{% include post.html item=entry %}{% endfor %}
+    {% endfor %}
+  {% else %}
+    <input id="query" type="search" aria-label="Search all posts" placeholder="Search all {{ site.posts.size }} posts">
+    <p id="count" aria-live="polite">{{ site.posts.size }} posts</p>
+    {% for entry in site.posts %}{% include post.html item=entry %}{% endfor %}
+  {% endif %}
+</section>

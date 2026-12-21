@@ -1,0 +1,2 @@
+{%- assign words = include.item.content | strip_html | number_of_words -%}
+{{- words | divided_by: 240.0 | ceil | at_least: 1 }} min read

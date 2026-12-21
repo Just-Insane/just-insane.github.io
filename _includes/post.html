@@ -1,0 +1,4 @@
+<a class="post" href="{{ include.item.url | relative_url }}">
+  <span><small>{% if include.part %}Part {{ include.part }} · {% endif %}{{ include.item.date | date: "%b %d, %Y" }} · {% include minutes.html item=include.item %}</small>
+  <b>{{ include.item.title | escape }}</b></span>{% include icons/arrow-right.svg %}
+</a>

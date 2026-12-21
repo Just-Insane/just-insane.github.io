@@ -1,0 +1,66 @@
+---
+layout: default
+---
+<article>
+{% if page.collection == 'posts' %}
+  {% assign feature = site.data.features[page.slug] %}
+  {% assign in_series = false %}
+  {% for group in site.data.series %}
+    {% if group.posts contains page.slug %}
+      {% assign in_series = true %}
+      {% assign ordered = '' | split: ',' %}
+      {% for slug in group.posts %}
+        {% assign entry = site.posts | where: 'slug', slug | first %}
+        {% if entry %}{% assign ordered = ordered | push: entry %}{% endif %}
+      {% endfor %}
+      {% for entry in ordered %}
+        {% if entry.url == page.url %}
+          {% assign position = forloop.index %}
+          {% unless forloop.first %}
+            {% assign prior = forloop.index0 | minus: 1 %}
+            {% assign prev_entry = ordered[prior] %}
+          {% endunless %}
+          {% unless forloop.last %}{% assign next_entry = ordered[position] %}{% endunless %}
+        {% endif %}
+      {% endfor %}
+      <a href="/series/{{ group.key }}/">← {{ group.title }}</a>
+      <div class="part">Part {{ position }} of {{ ordered.size }}</div>
+      {% break %}
+    {% endif %}
+  {% endfor %}
+  {% unless in_series %}<a href="/archive/">← Archive</a>{% endunless %}
+  <h1>{{ feature.heading | default: page.title | escape }}</h1>
+  {% assign year = page.date | date: '%Y' | plus: 0 %}
+  <div class="meta">{% if year < 2026 %}From the archive · {% endif %}{{ page.date | date: '%B %-d, %Y' }}<span class="duration"> · {% include minutes.html item=page %}</span></div>
+  {% assign body = content
+    | replace: 'https://raw.githubusercontent.com/Just-Insane/just-insane.github.io/407747150da1d51d6b5b0b0fe713fad28dd798e0/assets/images/ea-overview.svg', '/assets/images/ea-overview.svg'
+    | replace: 'href="https://homelab.blog/blog/', 'href="/blog/' | replace: 'href="https://homelab.blog/ansible-part-1-linux-host-updates"', 'href="/blog/configuration%20management/ansible-part-1-linux-host-updates/"' %}
+  <div class="body">
+    {% if feature.diagram == 'dashboard' %}
+      {% capture diagram %}</p><figure class="flow" aria-label="Illustrative request path"><span>Dashboard request</span>↓<span>Load balancer</span>↓<span>NGINX ingress controller</span>↓<span>Dashboard service</span></figure>{% endcapture %}
+      {{ body | replace_first: '</p>', diagram }}
+    {% else %}{{ body }}{% endif %}
+  </div>
+  {% if prev_entry or next_entry %}
+    <div class="pager">
+      {% if prev_entry %}<a class="prev" href="{{ prev_entry.url | relative_url }}">← Previous<small>{{ prev_entry.title | escape }}</small></a>{% endif %}
+      {% if next_entry %}<a class="next" href="{{ next_entry.url | relative_url }}">Next →<small>{{ next_entry.title | escape }}</small></a>{% endif %}
+    </div>
+  {% endif %}
+  {% assign related_slug = page.related_slug | default: site.data.related[page.slug] %}
+  {% if related_slug %}{% assign recommendation = site.posts | where: 'slug', related_slug | first %}{% endif %}
+  {% if recommendation and recommendation.url != page.url %}
+    <h2>Related reading</h2>{% include post.html item=recommendation %}
+  {% else %}
+    <p><a href="/archive/">Explore all posts →</a></p>
+  {% endif %}
+  {% if page.share and site.review_only != true %}<button class="copy-link" data-link="{{ page.url | absolute_url }}">Copy article link</button>{% endif %}
+  {% if page.comments and site.comments.provider == 'utterances' and site.review_only != true %}
+    <script src="https://utteranc.es/client.js" repo="{{ site.repository }}" issue-term="{{ site.comments.utterances.issue_term }}" theme="{{ site.comments.utterances.theme }}" crossorigin="anonymous" async></script>
+  {% endif %}
+{% else %}
+  {% if page.url == '/about/' %}<img class="portrait" src="{{ site.author.avatar }}" alt="{{ site.author.name }}">{% endif %}
+  <h1>{{ page.title | escape }}</h1>{{ content }}
+  <p><a href="/archive/">Browse the archive →</a></p>
+{% endif %}
+</article>

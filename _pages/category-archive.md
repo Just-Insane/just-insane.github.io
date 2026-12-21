@@ -1,6 +1,7 @@
 ---
 title: "Posts by Category"
-layout: categories
+layout: taxonomy
+group: categories
 permalink: /categories/
 author_profile: true
 ---
