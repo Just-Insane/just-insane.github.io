@@ -36,6 +36,8 @@ The second and third rows are different failures from the assistant's perspectiv
 
 There was a second gap after the lookup. A notification arriving, an assistant looking at it, and a follow-up appearing in my task manager were different points in the workflow. The executive-assistant service kept internal review and follow-through state in D1, as described in Part 1. I could check whether a review happened without mistaking that for evidence that the destination was updated. That's useful state to keep even when the calendar lookup itself doesn't need a pipeline.
 
+When a meeting moves, count how many places you have to change the time by hand. That’s where I’d start a [workflow review at Augmentary Systems](https://augmentary.systems/workflow).
+
 ## Where it got awkward
 
 I ran into a small version of this with a separate mail integration. After I archived a message, [MailPouch’s full-text search could still point to its old Inbox location](https://github.com/chandshy/mailpouch/issues/386). Opening that result could show a different message. This wasn’t a bug in PCP’s search service, but it’s a good example of why I check the live mailbox before acting on a search hit. Part 1 already made that distinction. What changed was which route I use first. The [Proton Mail walkthrough](/blog/connecting-proton-mail-to-my-ai-assistants/) shows how I verify the mailbox record before acting on a search result.

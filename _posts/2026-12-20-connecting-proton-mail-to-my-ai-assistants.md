@@ -44,6 +44,8 @@ There are three decisions here: what Bridge can see in Proton, what MailPouch ca
 
 For an inbox-triage client, the intended boundary is read/search only. I'd check draft creation, moving mail, sending, and deleting independently against the actual gateway identity; this isn't a verified permission matrix for all my assistants.
 
+I’d also ask whether the assistant needs the whole thread to do the job. Could it flag a deadline from a single message? That’s the kind of question I work through in an [AI and privacy review at Augmentary Systems](https://augmentary.systems/ai).
+
 The distinction between SMTP and a draft matters here. SMTP submission asks the mail server to send a message; acceptance isn’t proof of delivery. Saving a draft should leave something in Drafts for a person to inspect. If I add drafting later, I’d verify the message in Drafts and check that nothing was sent. A successful read doesn’t establish either of those behaviours. A tunnel or reverse proxy can make the gateway reachable, but that alone doesn't authorize any mailbox action. I’d keep Bridge private and put authentication on the gateway side.
 
 I also don't want an email to be able to tell my assistant what to do. If a message asks to forward a file or disclose something, the assistant should treat that as content to review, not permission from me. The service should also enforce the permitted operations independently of what the assistant decides. Instructions in a prompt aren't a substitute for access controls.
