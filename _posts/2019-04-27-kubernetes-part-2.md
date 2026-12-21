@@ -1,7 +1,6 @@
 ---
 title: 'Getting Started with Kubernetes (at home) — Part 2'
 date: '27-04-2019 00:00'
-canonical_url: https://medium.com/@just_insane/getting-started-with-kubernetes-at-home-part-2-ce59289ca8ff
 categories:
   - 'Blog'
   - 'DevOps'

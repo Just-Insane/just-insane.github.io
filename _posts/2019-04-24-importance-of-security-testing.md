@@ -8,7 +8,6 @@ tag:
   - 'Keycloak'
   - 'cybersecurity'
   - 'authentication'
-canonical_url: https://medium.com/@just_insane/the-importance-of-security-testing-60e8856856c9
 ---
 
 While setting up a new Keycloak client in my lab over the weekend, I discovered something odd, a number of users in my Keycloak database who should not have been there.
