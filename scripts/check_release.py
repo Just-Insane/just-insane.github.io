@@ -1,4 +1,5 @@
 """Check the built archive and rehearse the Sunday release in a disposable tree."""
+from datetime import datetime, timedelta
 import json
 import os
 import shutil
@@ -59,7 +60,6 @@ def check(site):
     ids = [entry.findtext("{*}id") for entry in feed]
     assert len(ids) == len(set(ids)) and ids
     # Atom is newest first. Break equal timestamps by slug before truncating.
-    from datetime import datetime
     order = [(-datetime.fromisoformat(entry.findtext("{*}published")).timestamp(),
               entry.findtext("{*}id").rstrip("/").split("/")[-1]) for entry in feed]
     assert order == sorted(order), "Unstable Atom order for simultaneous posts"
@@ -104,14 +104,19 @@ def main():
         assert check(site) == (original, old_ids)
         assert not any(site.rglob("*" + SLUG + "*"))
         future.unlink()
-        from datetime import datetime, timezone
-        stamp = datetime.now(timezone.utc)
+        # Use a whole-second timestamp with an explicit offset, as in a real
+        # release. Keep the test independent of the CI host's timezone/clock.
+        latest = ET.parse(ROOT / "_site/feed.xml").findtext("{*}entry/{*}published")
+        stamp = datetime.fromisoformat(latest) + timedelta(seconds=1)
+        # Give the disposable render its own clock, after the synthetic post.
+        with (tree / "_config.yml").open("a") as config:
+            config.write((stamp + timedelta(seconds=1)).strftime('\ntime: "%Y-%m-%d %H:%M:%S %z"\n'))
         released = tree / "_posts" / (stamp.strftime("%Y-%m-%d-") + SLUG + ".md")
-        released.write_text(draft.read_text().replace("title:", "date: " + stamp.isoformat() + "\ntitle:"))
+        released.write_text(draft.read_text().replace("title:", "date: " + stamp.strftime('"%Y-%m-%d %H:%M:%S %z"') + "\ntitle:"))
         draft.unlink()
         build(tree, site)
         after, ids = check(site)
-        assert after[1:] == original and SLUG in after[0]
+        assert after[1:] == original and SLUG in after[0], (stamp, after, original)
         assert SLUG in ids[0] and ids[1:] == old_ids[:len(ids)-1]
         assert not Links(site / "index.html").by_class("art")
         assert PROBE in (site / "index.html").read_text()
