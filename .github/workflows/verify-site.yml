@@ -13,7 +13,7 @@ jobs:
       JEKYLL_ENV: production
       PAGES_REPO_NWO: Just-Insane/just-insane.github.io
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       # Match the Pages preflight before Bundler installs any project-only gems.
