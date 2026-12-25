@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 530" role="img" aria-labelledby="title desc">
   <title id="title">Recovering a task creation after a lost acknowledgement</title>
-  <desc id="desc">The assistant saves a command identity and submits it. The provider creates a task but the response is lost. The assistant retries the same supported UUID within the retention window, receives ok and a mapped ID, then separately reads the exact resource to determine its current state.</desc>
+  <desc id="desc">The assistant saves the intent, command UUID and temporary resource ID, then submits the create. The provider creates a task but the response is lost. The assistant retries the same supported UUID within the retention window, receives ok and a temporary-to-real ID mapping, then separately reads the exact resource to determine its current state.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#9ccfd8"/></marker>
     <marker id="lost" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="#eb6f92"/></marker>
@@ -16,17 +16,17 @@
       <path d="M128 98 V474"/><path d="M512 98 V474"/>
     </g>
     <rect x="18" y="111" width="219" height="38" rx="7" fill="#403d52"/>
-    <text x="128" y="135" text-anchor="middle" font-size="16">Persist UUID + intent</text>
-    <text x="320" y="174" font-size="17" text-anchor="middle">Create task (UUID A)</text>
+    <text x="128" y="135" text-anchor="middle" font-size="16">Persist intent, UUID, temp ID</text>
+    <text x="320" y="174" font-size="17" text-anchor="middle">Create task (UUID A + temp ID)</text>
     <path d="M128 184 H512" fill="none" stroke="#9ccfd8" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="403" y="197" width="218" height="38" rx="7" fill="#403d52"/>
     <text x="512" y="221" text-anchor="middle" font-size="16">Task t-43 created</text>
     <text x="320" y="260" text-anchor="middle" font-size="17" fill="#eb6f92">Response lost</text>
     <path d="M512 270 H148" stroke="#eb6f92" stroke-dasharray="6 5" stroke-width="2" marker-end="url(#lost)"/>
     <path d="M113 263 l14 14 m0 -14 l-14 14" stroke="#eb6f92" stroke-width="3"/>
-    <text x="320" y="302" font-size="16" text-anchor="middle">Retry UUID A (within guarantee)</text>
+    <text x="320" y="302" font-size="16" text-anchor="middle">Retry same command within guarantee</text>
     <path d="M128 312 H512" fill="none" stroke="#9ccfd8" stroke-width="2" marker-end="url(#arrow)"/>
-    <text x="320" y="342" font-size="17" text-anchor="middle">ok + mapped ID; no new task</text>
+    <text x="320" y="342" font-size="17" text-anchor="middle">ok + mapped temp ID; no new task</text>
     <path d="M512 352 H128" fill="none" stroke="#9ccfd8" stroke-width="2" marker-end="url(#arrow)"/>
     <text x="320" y="390" font-size="17" text-anchor="middle">Read resource t-43</text>
     <path d="M128 400 H512" fill="none" stroke="#9ccfd8" stroke-width="2" marker-end="url(#arrow)"/>
