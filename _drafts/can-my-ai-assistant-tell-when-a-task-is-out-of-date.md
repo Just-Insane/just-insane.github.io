@@ -1,5 +1,5 @@
 ---
-title: "Can my AI assistant tell when a task is out of date?"
+title: "When AI assistants get stale data and duplicate tasks"
 description: "A successful lookup does not necessarily mean a task is current. A small test for stale responses, task identity and writes that lose their acknowledgement."
 categories:
   - Blog
@@ -15,7 +15,9 @@ related_slug: building-a-personal-executive-assistant-part-2
 
 In [Part 2 of my personal executive assistant series](/blog/building-a-personal-executive-assistant-part-2/), I explained why I changed the way my assistants retrieve information. Instead of going through a searchable copy of everything, I generally want them to check the application that owns the answer.
 
-That removes a few places where information can get out of date, but it doesn't eliminate the problem. What happens when the application returns a result successfully, and the result itself is outdated?
+In my [Proton Mail integration](/blog/connecting-proton-mail-to-my-ai-assistants/), I described a real case where a stale search result could point to the wrong message after an archive operation. It helped me see why going to the right application is only part of the solution.
+
+Direct access removes a few places where information can get out of date, but it doesn't eliminate the problem. What happens when the application returns a result successfully, and the result itself is outdated?
 
 There's another question that's closely related. If an assistant creates a task and doesn't get a response back, how does it know whether it needs to create that task again?
 
@@ -60,6 +62,64 @@ I would record the check time, the returned task ID and version or update timest
 
 For the example above, there is evidence that revision 1 is old. I wouldn't want the assistant recommending that I reopen the original task based on it. If revision 2 can't be retrieved, the current state is unconfirmed.
 
+### Test the read before trusting it
+
+Here's a small JavaScript test that uses an independently verified revision 2 as the baseline for task t-41. The account and record ID are both part of the identity. The example uses an invented, monotonically increasing revision number, not a field that I'm claiming Todoist actually returns. The `complete` flag means all data needed for this particular decision was retrieved; it isn't a freshness guarantee.
+
+~~~js
+const baseline = {
+  account: "lab",
+  id: "t-41",
+  revision: 2,
+  complete: true
+};
+
+function assess(record, verified) {
+  if (!verified || !record.complete ||
+      record.account !== verified.account ||
+      record.id !== verified.id ||
+      !Number.isInteger(record.revision)) {
+    return "unconfirmed";
+  }
+
+  return record.revision < verified.revision
+    ? "stale"
+    : "not behind baseline";
+}
+
+const cases = [
+  ["older revision", { revision: 1 }, baseline, "stale"],
+  ["equal revision", {}, baseline, "not behind baseline"],
+  ["partial result", { complete: false }, baseline, "unconfirmed"],
+  ["same title, other ID", { id: "t-42" }, baseline, "unconfirmed"],
+  ["other account", { account: "other" }, baseline, "unconfirmed"],
+  ["no baseline", {}, null, "unconfirmed"]
+];
+
+for (const [name, change, proof, expected] of cases) {
+  const actual = assess({ ...baseline, ...change }, proof);
+  if (actual !== expected) {
+    throw new Error(name + ": " + actual);
+  }
+  console.log(name + ": " + actual);
+}
+~~~
+
+The six cases produce:
+
+~~~text
+older revision: stale
+equal revision: not behind baseline
+partial result: unconfirmed
+same title, other ID: unconfirmed
+other account: unconfirmed
+no baseline: unconfirmed
+~~~
+
+I ran these six cases offline. The important distinction is between detecting a known older revision and proving that a response is current. An equal revision is only evidence that it isn't behind the last independently confirmed revision. Revision 3 could already exist. With no verified baseline, an incomplete lookup or the wrong identity, the assistant should not guess.
+
+In an actual integration, I'd use the provider's comparable version or update timestamp, where documented, and a source-specific completeness signal. An opaque ETag tells me whether a particular representation matches, not which of two versions is newer. If the only thing I have is an HTTP 200 and a timestamp from my connector, I don't have enough information to make the same revision comparison.
+
 ## The same problem, in the other direction
 
 Reading an old version is one way an assistant can get something wrong. Writing the same thing twice is another.
@@ -70,6 +130,10 @@ Reading an old version is one way an assistant can get something wrong. Writing 
 4. The assistant sees a timeout.
 
 The timeout doesn't tell us whether step 2 happened.
+
+![Sequence diagram showing a task created before its reply is lost. An assistant can retry the same supported command UUID within its retention window, receive the resource ID without creating another task, and then read that exact resource to check its current state.]({{ '/assets/images/posts/task-lost-acknowledgement.svg' | relative_url }})
+
+The task in this diagram could have been edited or deleted in the time between creation and recovery. The final read serves a different purpose from replaying the command.
 
 If the assistant simply repeats the create operation, it might end up with two tasks. Searching by title and due date isn't necessarily a solution either. I might have deliberately asked it to create two different tasks with the same title and date.
 
@@ -137,6 +201,21 @@ There's another limitation: [Todoist's API does not implement conditional writes
 
 I haven't verified that every task connector I use exposes those capabilities. If a connector doesn't offer reliable deduplication or reconciliation, I wouldn't retry a potentially completed write just because the first call didn't return a success response.
 
+## A recovery flow I'd actually use
+
+The first thing I'd do is record the action as pending before sending it. In a multi-assistant system, that record should be shared or have one clear owner so that a second assistant doesn't start over with a new UUID. I'd store the account, intended operation, UUID, temporary ID if supported, the original arguments (or a digest alongside a durable reference) and the time of the first submission. Then the workflow can survive a restart without losing its identity.
+
+| What I can establish | Next action |
+| --- | --- |
+| Successful response for this command | Save the resource ID and check the resource if its current state matters. |
+| Transient failure with a documented same-command retry | Reuse the original UUID, account and arguments within the guaranteed deduplication window. |
+| A replay returns success and an ID | Record the acknowledgement; retrieve that ID rather than searching by title. |
+| The ID no longer resolves | Check whether it's deleted, inaccessible or missing from the current read. Don't recreate it on that evidence alone. |
+| No supported retry identity, expired guarantee or ambiguous result | Leave the action unconfirmed and reconcile against the source. Ask before making a separate potentially duplicative change. |
+| Terminal validation error | Stop; correct the input only as a new intended command. |
+
+The readback still has to distinguish missing data from a confirmed deletion. And without conditional writes, even this flow can't guarantee that two users won't overwrite each other's updates to the same field. A shared record of intentions helps assistants coordinate their own work; it doesn't lock out other clients.
+
 ## What I'd ask two assistants to do
 
 I'd run the same cases against each assistant separately, using an isolated mock or disposable data rather than introducing deliberate failures into a working task list.
@@ -152,7 +231,7 @@ I'd run the same cases against each assistant separately, using an isolated mock
 
 For each answer, I would record the exact source link, the remaining action and whether the assistant expressed uncertainty appropriately. A plausible answer pointing to the wrong task would fail.
 
-The fixture checks above establish the behaviour of the little mock. They don't establish how either assistant behaves with its real production connectors. That would need separate runs with those connectors and the relevant capabilities exposed.
+The fixture checks above establish the behaviour of the two little mocks: six read cases and the lost-acknowledgement write sequence. They don't establish how either assistant behaves with its real production connectors. That would need separate runs with those connectors and the relevant capabilities exposed.
 
 ## What I'd change in an assistant
 
