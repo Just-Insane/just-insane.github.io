@@ -8,7 +8,7 @@ tags:
   - Homelab
   - APIs
   - Todoist
-published: false
+published: true
 date: 2026-12-27 10:00:00 -0500
 related_slug: building-a-personal-executive-assistant-part-2
 ---
