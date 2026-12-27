@@ -74,4 +74,6 @@ I’d run the test with a dummy meeting before using a real one. Move the meetin
 
 The write case deserves its own check. In a disposable task list, simulate a response going missing after an authorized create. On the next run, check the destination first. If the task is already there, keep that one and record its link; if there’s no safe way to tell, don’t blindly retry. I'd record the number of correct, incorrect and explicitly unconfirmed answers, duplicate writes, and per-question latency and cost where available. I'd use the same questions for both architectures and report failed reads rather than excluding them. These are checks I'd use for a new setup, not a claim that every connector in mine has passed them.
 
+*Follow-up: [When AI assistants get stale data and duplicate tasks](/blog/can-my-ai-assistant-tell-when-a-task-is-out-of-date/).*
+
 I'm glad I built PCP. If I were doing it again, I'd start with a small set of things I actually ask an assistant to do: check tomorrow's schedule, find a decision, and confirm a follow-up. I'd add direct integrations first, preserve evidence where it matters, and add another index once those workflows demonstrate a need for one. The idea of a common context layer still makes sense to me; I would be more selective about what goes through it.
