@@ -11,6 +11,8 @@ tag:
 
 In part two of this series, we will look at creating a playbook to deploy and configure Telegraf, the popular devops service for getting your system's metrics into a time series database, for use with tools like Grafana.
 
+**Archive note (December 2026):** This is a 2017 example, not a current installation recipe. The package repository and signing-key instructions have changed; see [Telegraf's current installation documentation](https://docs.influxdata.com/telegraf/v1/install/). The commands below have not been retested against current releases.
+
 As always, a link to the completed playbook can be found ~~[here](https://git.justin-tech.com/snippets/13)~~.
 
 ```yaml
@@ -54,7 +56,7 @@ This playbook is a bit more advanced then the last one we looked at, however, it
 
 Let's break it down below.
 
-! Note that I won't explain parts that are the same across this playbook and the previous, which can be found [here](https://homelab.blog/ansible-part-1-linux-host-updates).
+For inventory and the first playbook, see [Ansible Part 1: Linux host updates](/blog/configuration%20management/ansible-part-1-linux-host-updates/).
 
 First, we can see that there are three tasks, and a handler defined. Handlers are a way to tell Ansible to do `<something>`, but only when a task actually changes or updates something. In this playbook, the handler tells Ansible to restart telegraf if the final task in the playbook makes a change, otherwise telegraf won't be restarted.
 
@@ -70,7 +72,7 @@ This task is also using a new module called copy, and below that, we can see som
 
 `force: no` tells Ansible to only copy the file to the remote system if it does not already exist. "The default is yes, which will replace the remote file when contents are different than the source. If no, the file will only be transferred if the destination does not exist." In my case, this file should not be changing once it's on the remote system, setting force to no saves me a couple of seconds off the total run time of the playbook, and if I do ever change the conf file, I can easily change or remove the force variable from the playbook.
 
-`notify` This is an interesting argument, but one that is very important to creating a strong playbook in Ansible. As I mentioned previously, the notify command can be used to call handlers. Handlers can do many things, but in this playbook, we only use them to programatically tell Ansible if we want to restart the telegraf service. If you want to learn more about Handlers, please see the Ansible documentation [here](http://docs.ansible.com/ansible/latest/playbooks_intro.html#handlers-running-operations-on-change).
+`notify` This is an interesting argument, but one that is very important to creating a strong playbook in Ansible. As I mentioned previously, the notify command can be used to call handlers. Handlers can do many things, but in this playbook, we only use them to programatically tell Ansible if we want to restart the telegraf service. If you want to learn more about Handlers, please see [Ansible's guide to handlers](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_handlers.html).
 
 Now we will look at the handlers section of the playbook. As you can see, the handler's section looks very similar to a task, and that's because it is. They are tasks that only run when you call them when something is changed. In our example, it doesn't make sense to restart telegraf every single time the playbook is run, as this leads to downtime in our metrics, and that is generally not a good thing, and leads to a lot of alerts being sent out (you have alerts setup, right?).
 
