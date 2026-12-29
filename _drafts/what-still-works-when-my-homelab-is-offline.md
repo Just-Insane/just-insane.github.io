@@ -27,7 +27,13 @@ On December 27, I checked a hosted calendar-list route without changing any cale
 
 ## Simulating the unavailable route
 
-I can test the response behaviour without turning anything off. The diagram below is a deliberately simplified fixture, not a map of my production network.
+I can test the response behaviour without turning anything off. There are three separate pieces of evidence here:
+
+- **Observed:** The hosted calendar connector answered on December 27, but reported an incomplete list.
+- **Simulated:** Five response-handling cases, including a successful hosted response, a timeout, and recovery.
+- **Not tested:** What actually remains available during a real home outage.
+
+The diagram below illustrates the simulated routes, not my production network.
 
 ![An assistant routes a fictional calendar request to a hosted provider and a fictional home-status request to a home service. In the failure case the hosted route returns a complete response and the home route times out. The assistant reports the successful result separately from the unavailable route.]({{ '/assets/images/posts/offline-route-fixture.svg' | relative_url }})
 
@@ -67,7 +73,7 @@ I ran these five cases against the fixture. All five returned the expected label
 
 | Case | Expected and observed fixture result |
 | --- | --- |
-| Hosted calendar | observed |
+| Simulated hosted calendar | observed |
 | Home service timeout | unavailable |
 | Older response | unconfirmed |
 | Incomplete response | unconfirmed |
