@@ -23,7 +23,7 @@ A calendar hosted by a provider and a service running at home can have different
 
 A hosted connector can still depend on an authorization session, a gateway or a machine at home. Where a connector runs is not sufficient evidence of which dependencies a request actually uses.
 
-On December 27, I checked a hosted calendar-list route without changing any calendar data. It returned calendar entries, but also reported that the list was incomplete. That tells me the connector answered. It doesn't establish that all calendars or appointments were available, or that the route would survive an actual home outage. I didn't disconnect my home network to test it.
+On December 27, I had an assistant check a hosted calendar-list route without changing any calendar data. It returned calendar entries, but also reported that the list was incomplete. That tells me the connector answered. It doesn't establish that all calendars or appointments were available, or that the route would survive an actual home outage. I didn't disconnect my home network to test it.
 
 ## Simulating the unavailable route
 
@@ -72,7 +72,7 @@ for (const [name, response, previous, expected] of cases) {
 }
 ~~~
 
-I ran these eight cases against the fixture. All eight returned the expected labels. This doesn't test the actual connectors or prove that an AI assistant would choose the correct route.
+All eight cases ran against the fixture and returned the expected labels. This doesn't test the actual connectors or prove that an AI assistant would choose the correct route.
 
 | Case | Expected and observed fixture result |
 | --- | --- |
