@@ -30,7 +30,7 @@ On December 27, I checked a hosted calendar-list route without changing any cale
 I can test the response behaviour without turning anything off. There are three separate pieces of evidence here:
 
 - **Observed:** The hosted calendar connector answered on December 27, but reported an incomplete list.
-- **Simulated:** Five response-handling cases, including a successful hosted response, a timeout, and recovery.
+- **Simulated:** Eight response-handling cases, including a successful hosted response, a timeout, missing versions, and recovery.
 - **Not tested:** What actually remains available during a real home outage.
 
 The diagram below illustrates the simulated routes, not my production network.
@@ -50,7 +50,7 @@ Here is a deliberately minimal JavaScript example. The revisions are fictional c
 ~~~js
 const answer = (r, previous) => {
   if (r.status !== "ok") return "unavailable";
-  if (!r.complete || r.revision < previous) return "unconfirmed";
+  if (r.complete !== true || !Number.isSafeInteger(r.revision) || !Number.isSafeInteger(previous) || r.revision < previous) return "unconfirmed";
   return "observed";
 };
 
@@ -59,7 +59,10 @@ const cases = [
   ["home service", {status:"timeout"},3,"unavailable"],
   ["cached old response", {status:"ok",complete:true,revision:2},3,"unconfirmed"],
   ["truncated response", {status:"ok",complete:false,revision:4},3,"unconfirmed"],
-  ["home recovered", {status:"ok",complete:true,revision:5},3,"observed"]
+  ["home recovered", {status:"ok",complete:true,revision:5},3,"observed"],
+  ["missing revision", {status:"ok",complete:true},3,"unconfirmed"],
+  ["missing checkpoint", {status:"ok",complete:true,revision:4},undefined,"unconfirmed"],
+  ["same revision", {status:"ok",complete:true,revision:3},3,"observed"]
 ];
 
 for (const [name, response, previous, expected] of cases) {
@@ -69,7 +72,7 @@ for (const [name, response, previous, expected] of cases) {
 }
 ~~~
 
-I ran these five cases against the fixture. All five returned the expected labels. This doesn't test the actual connectors or prove that an AI assistant would choose the correct route.
+I ran these eight cases against the fixture. All eight returned the expected labels. This doesn't test the actual connectors or prove that an AI assistant would choose the correct route.
 
 | Case | Expected and observed fixture result |
 | --- | --- |
@@ -78,8 +81,11 @@ I ran these five cases against the fixture. All five returned the expected label
 | Older response | unconfirmed |
 | Incomplete response | unconfirmed |
 | Home service recovered | observed |
+| Missing returned revision | unconfirmed |
+| Missing comparison checkpoint | unconfirmed |
+| Same revision | observed |
 
-The word “observed” here only means the fixture accepted the simulated response. In a real integration I would still need a verified resource ID, the correct account, and evidence of what the source returned. If a provider doesn't expose a comparable version, I can't use this counter comparison to establish that its response is current.
+The word “observed” here only means the fixture accepted the simulated response. In a real integration I would still need a verified resource ID, the correct account, and evidence of what the source returned. If either version is missing, I can't use this comparison to establish that the response is current. An equal version is acceptable here because the fixture assumes both counters refer to the same record and source; it doesn't prove freshness on its own.
 
 The [HTTP caching specification](https://www.rfc-editor.org/rfc/rfc9111.html) describes freshness and validation for HTTP caches. An application-level replica or an incomplete provider result is a separate problem; an HTTP success code doesn't establish either freshness or completeness.
 
